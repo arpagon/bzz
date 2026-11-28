@@ -141,24 +141,26 @@ screens.
 
 ## Demo media
 
-The hero video `public/assets/promo-v016.webm`, `promo-v016.mp4` and
-`poster-promo-v016.png` is the v0.16 launch film: 55.0 s, 1920×1080, 30 fps,
-narrated, −14 LUFS, captions burned in so it works muted. It is the v0.15
-film with the same voice, music and cut. The two lines v0.15 added (creating
-an agent; moving it with its memory) gave way to two v0.16 lines: asking
-your agent to change the app open beside the chat, and approving it so that
-it changes in place. Every product shot is the `bzz 0.16.0` Linux release
-build on an isolated pinned relay with generated people and generated
-illustrated avatars, recorded as terminal tapes and composed in HyperFrames.
-In the agent shots a real model answers (`openai-codex/gpt-6.1-sol` on Pi
-Durable, through Pi's own sign-in), and the Board's new version on screen is
-the model's own script. Make or remake it with
-the [`bzz-promo-video`](../.agents/skills/bzz-promo-video/SKILL.md) skill;
-the composition is in [`promo/v0.16-launch`](../promo/v0.16-launch/README.md).
+The hero video `public/assets/promo-v017.webm`, `promo-v017.mp4` and
+`poster-promo-v017.png` is the v0.17 launch film: 55.0 s, 1920×1080, 30 fps,
+narrated, −14 LUFS, captions burned in so it works muted. It is the v0.16
+film with the same voice, music and cut. The two apps lines gave way to two
+v0.17 lines: `Ctrl+K` finding and running anything (after the keyboard
+line), and `bzz demo` with no account (before the end card, which shows
+`bzz demo` under the install line). The huddle line shows a real call
+between two `bzz 0.17.0` clients, each with its own sound server in a
+container and a generated voice-like signal as its microphone. Every
+product shot is the `bzz 0.17.0` Linux release build on an isolated pinned
+relay with generated people and generated illustrated avatars (`bzz demo`:
+from an empty shell, no relay), recorded as terminal tapes and composed in
+HyperFrames. In the agent shots a real model answers
+(`openai-codex/gpt-6.1-sol` on Pi Durable, through Pi's own sign-in). Make
+or remake it with the [`bzz-promo-video`](../.agents/skills/bzz-promo-video/SKILL.md)
+skill; the composition is in [`promo/v0.17-launch`](../promo/v0.17-launch/README.md).
 Credits: voice Fish Audio Drama 3 (Fish Audio Community License; credit
 required), music generated with ACE-Step 1.5 (MIT model), avatars generated
 with gpt-image-2. Encodes: H.264 CRF 26 + AAC 128 kb/s; VP9 CRF 32 + Opus
-96 kb/s.
+96 kb/s. The v0.16 film (`promo-v016.*`) stays published.
 
 ## Feature films
 

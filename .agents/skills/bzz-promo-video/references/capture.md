@@ -13,6 +13,31 @@ your own (never the checkout's `target/`), and name it `PROMO_FIXTURE`:
 `git archive refs/tags/<tag> | tar -x -C <src>`, then in `<src>`
 `CARGO_TARGET_DIR=<yours> cargo build --locked --release --example promo_fixture`.
 
+## From bzz 0.17 on
+
+The kit's scripts in this skill were last run whole on 0.16.0. The v0.17
+film ran a copy of them with the changes below, kept as it was run in
+[`promo/v0.17-launch/capture/`](../../../../promo/v0.17-launch/capture/README.md)
+(`kit/`, `kit-paths.diff`, `expect-six.sh`): start from that copy until the
+changes are brought back here.
+
+- **`COLORTERM=truecolor`** in every bzz the kit starts: `record-tape.py`
+  sets `TERM=xterm-256color`, and bzz then draws 256 colours instead of the
+  theme's.
+- **Sound.** bzz speaks to the session's sound server: give every bzz a
+  `PULSE_SERVER` at a server in a container, or at a socket that does not
+  exist. On 0.17.0 a huddle is joined only if the scratch home holds a
+  PulseAudio cookie (256 random bytes in `.config/pulse/cookie`); from
+  0.17.1 on it needs none.
+- A huddle with moving lanes is a real call between two clients:
+  `sound.sh`, `voice.py` and `shots/huddle2.json` there, recorded with
+  `record-multi.py`.
+- Expectations changed with the look: `● online`, `in the call`; `Esc` at
+  the top level says `nothing to close · q quits`; a huddle's backing
+  channel is no longer in the sidebar.
+- An apostrophe inside `${VAR:?message}` breaks a script: write the
+  message without one.
+
 ## Fixture
 
 `capture/setup-fixture.sh` tears down the `buzz-harness` project, starts a fresh

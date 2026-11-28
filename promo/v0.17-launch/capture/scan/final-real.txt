@@ -1,0 +1,9 @@
+final/tapes/hands.jsonl: 1049247 bytes; hits: none
+  64-hex strings: 0: 
+  /tmp paths: ['/tmp/bzz-film17/agent/site']
+final/tapes/mention.jsonl: 735661 bytes; hits: none
+  64-hex strings: 0: 
+  /tmp paths: none
+final/tapes/warmup.jsonl: 382549 bytes; hits: none
+  64-hex strings: 0: 
+  /tmp paths: ['/tmp/bzz-film17/agent/site']

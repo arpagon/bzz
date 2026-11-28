@@ -1,0 +1,40 @@
+ok   real mention.jsonl send-0.1 +@Scout what is 17 times 23?
+ok   real mention.jsonl answer:seen+0.2 +@Scout what is 17 times 23? +↳ 1 reply -error
+ok   real mention.jsonl shown +context · 1 reply +◆ Scout · managed by you +391 -error
+ok   real hands.jsonl banner +Scout asks to run a command in /mnt/site +Ctrl-Y to see and answer it
+ok   real hands.jsonl dialog +a real command waits for your answer +./test.sh +that is the whole command +a allow
+ok   real hands.jsonl allowed+0.3 -a real command waits for your answer
+FAIL real hands.jsonl shown +context · 1 reply +◆ Scout · managed by you +3 checks passed -error
+FAIL hands.jsonl @29.18s (shown): ['+3 checks passed']
+┌ team ─────────────────── hidden · communities 1 · channels 2 ┐┌ context · 1 reply ───────────────────────────────────┐
+│      ↳ 2 replies · last reply 1 minute ago                   ││──── 2026-11-28 ────                                  │
+│      👍 1  🚀 2                                             ││      You  08:55                                      │
+│      Lin  08:54                                              ││      @Scout run ./test.sh in /mnt/site and tell me   │
+│      Draft social card for launch day                        ││      the result.                                     │
+│      ▣ launch-card.png  image/png · 27.3 KiB · ready         ││▌[■S] ◆ Scout · managed by you  08:56                 │
+│                                                              ││▌     ./test.sh passed: links, spelling, and build —  │
+│                                                              ││▌     all 3 checks OK.                                │
+│                                                              ││                                                      │
+│                                                              ││                                                      │
+│                                                              ││                                                      │
+│                                                              ││                                                      │
+│                                                              ││                                                      │
+│                                                              ││                                                      │
+│                                                              ││                                                      │
+│                                                              ││                                                      │
+│                                                              ││                                                      │
+│                                                              ││                                                      │
+│      Sam  08:54                                              ││                                                      │
+│      Looks great :bzzwave:                                   ││                                                      │
+│                                                              ││                                                      │
+│      You  08:55                                              ││                                                      │
+│      @Scout what is 17 times 23?                             ││                                                      │
+│      ↳ 1 reply · last reply just now                         ││                                                      │
+│▌     08:55  @Scout run ./test.sh in /mnt/site and tell me the││                                                      │
+│▌     result.                                                 ││                                                      │
+│▌     ↳ 1 reply · last reply just now                         ││                                                      │
+└──────────────────────────────────────────────────────────────┘└ q close ─────────────────────────────────────────────┘
+┌ reply in #team ──────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│Press i or click here to write.                                                                                       │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+ NORMAL  #team                                              ● online  i reply · r react · Space 4 hide · Ctrl-K actions

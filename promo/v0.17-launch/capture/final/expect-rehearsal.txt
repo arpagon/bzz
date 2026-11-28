@@ -1,0 +1,10 @@
+ok   rehearsal mention.jsonl send-0.1 +@Scout what is 17 times 23?
+ok   rehearsal mention.jsonl answer:seen+0.2 +@Scout what is 17 times 23? +↳ 1 reply -error
+ok   rehearsal mention.jsonl shown +context · 1 reply +◆ Scout · managed by you +391 -error
+ok   rehearsal hands.jsonl banner +Scout asks to run a command in /mnt/site +Ctrl-Y to see and answer it
+ok   rehearsal hands.jsonl dialog +a real command waits for your answer +./test.sh +that is the whole command +a allow
+ok   rehearsal hands.jsonl allowed+0.3 -a real command waits for your answer
+ok   rehearsal hands.jsonl shown +context · 1 reply +◆ Scout · managed by you +3 checks passed -error
+ok   rehearsal palette-b.jsonl list +Search actions, channels, people, apps, themes +PALETTE
+ok   rehearsal palette-b.jsonl found +# design +Search messages for «design» -error
+ok   rehearsal palette-b.jsonl opened:seen+0.5 +message #design -PALETTE -error

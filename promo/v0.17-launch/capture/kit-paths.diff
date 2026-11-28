@@ -1,0 +1,187 @@
+diff -ruN '--exclude=.gitignore' .agents/skills/bzz-promo-video/capture/identity-shell.sh kit/identity-shell.sh
+--- .agents/skills/bzz-promo-video/capture/identity-shell.sh	2026-11-12 15:51:38.175822621 -0500
++++ kit/identity-shell.sh	2026-11-26 16:51:17.622346219 -0500
+@@ -6,7 +6,7 @@
+ set -euo pipefail
+ # Paths: S = this capture kit, REPO = the bzz checkout, W = the work dir
+ # (an ignored experiment folder holding buzz-pin/, bin/, fixture/, tapes/).
+-S=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$S/../../../.." && pwd); W=${PROMO_WORK:-$PWD}
++S=$(cd "$(dirname "$0")" && pwd); REPO=${REPO_SRC:?the git archive of the release tag}; W=${PROMO_WORK:-$PWD}
+ C=$W
+ T=$(mktemp -d /tmp/bzz-keychain.XXXXXX); chmod 700 "$T"; trap 'rm -rf "$T"' EXIT
+ mkdir -p "$T/bin" "$T/run"; chmod 700 "$T/run"
+@@ -15,7 +15,7 @@
+ T="$T" dbus-run-session -- bash -c '
+   case "$DBUS_SESSION_BUS_ADDRESS" in *"/run/user/"*) echo "refusing: user session bus" >&2; exit 1;; esac
+   exec env -i HOME="$T" XDG_DATA_HOME="$T/share" XDG_RUNTIME_DIR="$T/run" PATH="$T/bin:/usr/bin:/bin" \
+-    TERM="${TERM:-xterm-256color}" DBUS_SESSION_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS" \
++    TERM="${TERM:-xterm-256color}" COLORTERM=truecolor PULSE_SERVER="unix:$T/run/no-sound-server" DBUS_SESSION_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS" \
+     BZZ_CONFIG_DIR="$T/config" BZZ_DATA_DIR="$T/data" BZZ_CACHE_DIR="$T/cache" \
+     bash -c "printf demo-keyring | gnome-keyring-daemon --unlock --components=secrets >/dev/null 2>&1
+       PS1=\"\[\e[38;2;255;176;0m\]\\$\[\e[0m\] \" exec bash --norc --noprofile -i"'
+diff -ruN '--exclude=.gitignore' .agents/skills/bzz-promo-video/capture/isolate.sh kit/isolate.sh
+--- .agents/skills/bzz-promo-video/capture/isolate.sh	1969-12-31 19:00:00.000000000 -0500
++++ kit/isolate.sh	2026-11-26 17:27:28.197155962 -0500
+@@ -0,0 +1,17 @@
++# source: a scratch home for every bzz (and fixture driver) the kit starts:
++# HOME and XDG_* in the work folder, no session bus, and PULSE_SERVER at a
++# sound server in a container (BZZ_CAPTURE_PULSE_SERVER) or at a socket that
++# does not exist (bzz 0.17 speaks to the session's sound server on Linux).
++I=${PROMO_WORK:-$PWD}/home
++mkdir -p -m 700 "$I" "$I/config" "$I/data" "$I/state" "$I/cache" "$I/runtime"
++export HOME=$I XDG_CONFIG_HOME=$I/config XDG_DATA_HOME=$I/data XDG_STATE_HOME=$I/state \
++  XDG_CACHE_HOME=$I/cache XDG_RUNTIME_DIR=$I/runtime
++unset DBUS_SESSION_BUS_ADDRESS SSH_AUTH_SOCK DISPLAY WAYLAND_DISPLAY
++export PULSE_SERVER=${BZZ_CAPTURE_PULSE_SERVER:-unix:$I/no-sound-server/native}
++export COLORTERM=truecolor   # record-tape.py sets TERM=xterm-256color; without this bzz 0.17 draws 256 colours
++# A random PulseAudio cookie in the scratch home. bzz 0.17.0 with no cookie
++# file anywhere sends an empty one, and PipeWire's pulse server refuses the
++# handshake (error 3, invalid): the join then says "needs PipeWire or
++# PulseAudio running" (capture/logs/debug-sound-*.log). PipeWire does not
++# check the cookie's value; it only has to be there.
++[ -s "$I/config/pulse/cookie" ] || { mkdir -p -m 700 "$I/config/pulse"; head -c 256 /dev/urandom > "$I/config/pulse/cookie"; chmod 600 "$I/config/pulse/cookie"; }
+diff -ruN '--exclude=.gitignore' .agents/skills/bzz-promo-video/capture/restart-relay.sh kit/restart-relay.sh
+--- .agents/skills/bzz-promo-video/capture/restart-relay.sh	2026-11-12 15:51:38.176410606 -0500
++++ kit/restart-relay.sh	2026-11-26 16:50:31.812098609 -0500
+@@ -3,7 +3,7 @@
+ set -euo pipefail
+ # Paths: S = this capture kit, REPO = the bzz checkout, W = the work dir
+ # (an ignored experiment folder holding buzz-pin/, bin/, fixture/, tapes/).
+-S=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$S/../../../.." && pwd); W=${PROMO_WORK:-$PWD}
++S=$(cd "$(dirname "$0")" && pwd); REPO=${REPO_SRC:?the git archive of the release tag}; W=${PROMO_WORK:-$PWD}
+ C=$W
+ tmux kill-session -t dawn-relay 2>/dev/null || true
+ tmux new-session -d -s dawn-relay "$(cat "$C/run/relay.cmd")"
+diff -ruN '--exclude=.gitignore' .agents/skills/bzz-promo-video/capture/setup-fixture.sh kit/setup-fixture.sh
+--- .agents/skills/bzz-promo-video/capture/setup-fixture.sh	2026-11-24 13:42:29.696713502 -0500
++++ kit/setup-fixture.sh	2026-11-26 16:50:48.114728928 -0500
+@@ -3,7 +3,7 @@
+ set -euo pipefail
+ # Paths: S = this capture kit, REPO = the bzz checkout, W = the work dir
+ # (an ignored experiment folder holding buzz-pin/, bin/, fixture/, tapes/).
+-S=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$S/../../../.." && pwd); W=${PROMO_WORK:-$PWD}
++S=$(cd "$(dirname "$0")" && pwd); REPO=${REPO_SRC:?the git archive of the release tag}; W=${PROMO_WORK:-$PWD}
+ C=$W
+ F=$C/fixture; B=$C/bin/bzz-x86_64-unknown-linux-gnu/bzz
+ FIX=${PROMO_FIXTURE:?build examples/promo_fixture from the release tag into a target of your own (references/capture.md)}
+@@ -11,10 +11,12 @@
+ tmux kill-session -t dawn-relay 2>/dev/null || true
+ (cd "$C/buzz-pin" && docker compose -p buzz-harness -f docker-compose.harness.yml down -v >/dev/null 2>&1) || true
+ "$S/start-relay.sh" > "$C/start-relay.log" 2>&1
++# film-v017: every bzz from here on runs in a scratch home (the relay above needs the real one for docker).
++. "$S/isolate.sh"
+ rm -rf "$F"; mkdir -m 700 "$F"; mkdir -p -m 700 "$C/run"
+ # Keep the relay's start command (with its signing key) so offline shots can restart it.
+ (umask 077; tmux list-panes -t dawn-relay -F '#{pane_start_command}' | sed 's/^"//; s/"$//' > "$C/run/relay.cmd")
+-"$FIX" seed "$F" "$C/buzz-pin" "${AVATARS:-$S/../assets/avatars}"
++"$FIX" seed "$F" "$C/buzz-pin" "${AVATARS:-${KITA:?the skill assets folder}/avatars}"
+ export BZZ_CONFIG_DIR=$F/config BZZ_DATA_DIR=$F/data BZZ_CACHE_DIR=$F/cache BZZ_PASSPHRASE_FD=3
+ umask 077
+ "$B" broker create scout --yes 3<"$F/passphrase" \
+@@ -26,5 +28,5 @@
+ "$FIX" history "$F" "$IMAGE"
+ # Warm the cache and let the agent name itself while bzz is unlocked.
+ 
+-"$S/shoot.sh" warmup agent-profile 8 "${AVATARS:-$S/../assets/avatars}/scout.png"
++"$S/shoot.sh" warmup agent-profile 8 "${AVATARS:-${KITA:?the skill assets folder}/avatars}/scout.png"
+ cat "$C/tapes/warmup.driver.log"
+diff -ruN '--exclude=.gitignore' .agents/skills/bzz-promo-video/capture/shoot-all.sh kit/shoot-all.sh
+--- .agents/skills/bzz-promo-video/capture/shoot-all.sh	2026-11-15 17:16:46.516058034 -0500
++++ kit/shoot-all.sh	2026-11-26 17:08:32.859107258 -0500
+@@ -1,44 +1,20 @@
+ #!/usr/bin/env bash
+-# Fresh fixture, then every shot in film order, then on-screen expectations.
++# Fresh fixture, then every shot in film order. film-v017: the six
++# model-free shots of the launch film plus the palette; the huddle with a
++# sound server in a container (BZZ_CAPTURE_PULSE_SERVER, required); the
++# on-screen expectations are in ../expect-six.sh (v0.17's screens).
+ set -euo pipefail
+ # Paths: S = this capture kit, REPO = the bzz checkout, W = the work dir
+ # (an ignored experiment folder holding buzz-pin/, bin/, fixture/, tapes/).
+-S=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$S/../../../.." && pwd); W=${PROMO_WORK:-$PWD}
++S=$(cd "$(dirname "$0")" && pwd); REPO=${REPO_SRC:?the git archive of the release tag}; W=${PROMO_WORK:-$PWD}
+ C=$W; cd "$C"
+-SK=$S/../scripts
+-E="$SK/tape-expect.py"
++SK=${KITS:?the skill scripts folder}
+ [ "${SKIP_SETUP:-0}" = 1 ] || "$S/setup-fixture.sh"
+ "$S/shoot.sh" overview live 8
+ "$S/shoot.sh" keyboard
+ (sleep 7.7; tmux kill-session -t dawn-relay) & "$S/shoot.sh" offline; wait; "$S/restart-relay.sh"
+-"$S/shoot.sh" agent agent-reply 0
+-"$S/shoot.sh" broker
+ "$S/shoot.sh" media
+-# v0.14 shots change #team and the sidebar: after the shots that show them
+-# as seeded, before the huddle leaves its backing channel in the sidebar.
+-"$S/shoot.sh" edit
+-"$S/shoot.sh" sync
+-"$S/shoot.sh" huddle huddle 0 26
++"$S/shoot.sh" palette
++: "${HUDDLE_PULSE_SERVER:?a sound server in a container for the huddle (never the sound of this machine)}"
++BZZ_CAPTURE_PULSE_SERVER=$HUDDLE_PULSE_SERVER "$S/shoot.sh" huddle huddle 0 26
+ CMD="$S/identity-shell.sh" COLS=130 ROWS=14 START=1.5 "$S/shoot.sh" identity
+-T=tapes; status=0
+-check() { "$E" "$@" || status=1; }
+-check $T/overview.jsonl ready+0.2 +online +'#team' -error
+-check $T/overview.jsonl end +'Launch post is scheduled for 9am.' +'Status page is ready too.' -error
+-check $T/keyboard.jsonl thread+2 +'context · 2 replies' +'🎉 1' -error
+-check $T/offline.jsonl cut-0.3 +online -offline
+-check $T/offline.jsonl open-0.2 +'offline · local results' +'Load test passed.'
+-check $T/agent.jsonl pick-0.1 +'@Scout' +'your agent · eligible'
+-check $T/agent.jsonl end +'◆ Scout · managed by you' +'One left: the macOS smoke test.' -error
+-check $T/broker.jsonl toggle+0.9 +'2[ ] message.post' -error
+-check $T/broker.jsonl pause+0.5 +'scout · paused'
+-check $T/broker.jsonl end +'online' -error
+-check $T/media.jsonl media +'launch-card.png' +'Looks great' -error
+-check $T/media.jsonl themes+1.5 +'themes ·'
+-check $T/huddle.jsonl end +'3 in it' +'LIVE (others hear you)' -restricted -error
+-check $T/identity.jsonl end +'Keychain' +'work'
+-check $T/edit.jsonl edit-0.1 +'Release notes go live tomorow' -error
+-check $T/edit.jsonl edit+0.6 +'edit message' -error
+-check $T/edit.jsonl end +'Release notes go live tomorrow (edited)' -error
+-check $T/sync.jsonl solo-0.1 +'Launch week' -error
+-check $T/sync.jsonl end +'Notes' +'Solo' -error
+-exit $status
+diff -ruN '--exclude=.gitignore' .agents/skills/bzz-promo-video/capture/shoot.sh kit/shoot.sh
+--- .agents/skills/bzz-promo-video/capture/shoot.sh	2026-11-25 03:06:19.342053545 -0500
++++ kit/shoot.sh	2026-11-26 16:50:48.115128685 -0500
+@@ -4,18 +4,19 @@
+ set -euo pipefail
+ # Paths: S = this capture kit, REPO = the bzz checkout, W = the work dir
+ # (an ignored experiment folder holding buzz-pin/, bin/, fixture/, tapes/).
+-S=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$S/../../../.." && pwd); W=${PROMO_WORK:-$PWD}
++S=$(cd "$(dirname "$0")" && pwd); REPO=${REPO_SRC:?the git archive of the release tag}; W=${PROMO_WORK:-$PWD}
+ C=$W
++# film-v017: a scratch home, no session bus, no real sound server.
++. "$S/isolate.sh"
+ name=$1; scene=${2:-}; delay=${3:-0}; shift $(( $# < 3 ? $# : 3 ))
+ F=$C/fixture; B=$C/bin/bzz-x86_64-unknown-linux-gnu/bzz
+ FIX=${PROMO_FIXTURE:?build examples/promo_fixture from the release tag into a target of your own (references/capture.md)}
+-REC=$S/../scripts/record-tape.py
++REC=${KITS:?the skill scripts folder}/record-tape.py
+ mkdir -p -m 700 "$C/run" "$C/tapes"; install -m 600 "$S/shots/$name.json" "$C/run/$name.timeline.json"
+ rm -f "$C/tapes/$name.jsonl"
+ if [ -n "$scene" ]; then (sleep "$delay"; "$FIX" drive "$F" "$scene" "$@" > "$C/tapes/$name.driver.log" 2>&1) & fi
+ BZZ_CONFIG_DIR=$F/config BZZ_DATA_DIR=$F/data BZZ_CACHE_DIR=$F/cache BZZ_PASSPHRASE_FD=3 \
+ ALSA_CONFIG_PATH=$C/null-asound.conf \
+-PULSE_SERVER=${BZZ_CAPTURE_PULSE_SERVER:-unix:$C/no-sound-server/native} \
+   python3 "$REC" --out "$C/tapes/$name.jsonl" --cols "${COLS:-120}" --rows "${ROWS:-32}" \
+   --cell-width 12 --cell-height 26 --timeline "$C/run/$name.timeline.json" --start-after "${START:-3}" --tail "${TAIL:-2}" \
+   -- ${CMD:-"$B"} 3<"$F/passphrase"
+diff -ruN '--exclude=.gitignore' .agents/skills/bzz-promo-video/capture/shots/palette.json kit/shots/palette.json
+--- .agents/skills/bzz-promo-video/capture/shots/palette.json	1969-12-31 19:00:00.000000000 -0500
++++ kit/shots/palette.json	2026-11-26 17:30:12.075335153 -0500
+@@ -0,0 +1 @@
++[{"wait": 1.5}, {"type": "  ", "step": 0.15}, {"wait": 0.4}, {"type": "team", "step": 0.08}, {"wait": 0.3}, {"type": "\r", "step": 0.1}, {"wait": 2.0}, {"mark": "open"}, {"type": "\u000b", "step": 0.06}, {"wait": 1.6}, {"mark": "list"}, {"type": "des", "step": 0.18}, {"wait": 1.4}, {"mark": "found"}, {"type": "\r", "step": 0.06}, {"wait": 2.0}, {"mark": "opened"}, {"type": "\u000b", "step": 0.06}, {"wait": 1.0}, {"mark": "hud"}, {"type": "hud", "step": 0.18}, {"wait": 2.0}, {"mark": "hud-shown"}, {"type": "\u001b", "step": 0.06}, {"wait": 0.8}, {"type": "\u000b", "step": 0.06}, {"wait": 0.8}, {"mark": "theme"}, {"type": "theme", "step": 0.15}, {"wait": 2.0}, {"mark": "theme-shown"}, {"type": "\u001b", "step": 0.06}, {"wait": 1.0}]
+diff -ruN '--exclude=.gitignore' .agents/skills/bzz-promo-video/capture/start-relay.sh kit/start-relay.sh
+--- .agents/skills/bzz-promo-video/capture/start-relay.sh	2026-11-24 13:42:29.697713523 -0500
++++ kit/start-relay.sh	2026-11-26 16:50:31.814335741 -0500
+@@ -2,7 +2,7 @@
+ # Start the pinned isolated harness relay (buzz-harness project, :3030) from
+ # $W/buzz-pin, a worktree of block/buzz at the pin in docs/protocol-compatibility.md.
+ set -euo pipefail
+-S=$(cd "$(dirname "$0")" && pwd); REPO=${BZZ_CHECKOUT:-$(cd "$S/../../../.." && pwd)}; W=${PROMO_WORK:-$PWD}
++S=$(cd "$(dirname "$0")" && pwd); REPO=${BZZ_CHECKOUT:?the bzz checkout, for runs/env.sh}; W=${PROMO_WORK:-$PWD}
+ # Optional local toolchain setup (Rust homes); absent on machines that need none.
+ # It cds into the checkout: go back.
+ [ -f "$REPO/runs/env.sh" ] && { . "$REPO/runs/env.sh"; cd "$W"; }

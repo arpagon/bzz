@@ -1,0 +1,12 @@
+final/rehearsal/tapes/hands.jsonl: 869913 bytes; hits: none
+  64-hex strings: 0: 
+  /tmp paths: ['/tmp/bzz-film17/agent/site']
+final/rehearsal/tapes/mention.jsonl: 735855 bytes; hits: none
+  64-hex strings: 0: 
+  /tmp paths: none
+final/rehearsal/tapes/palette-b.jsonl: 308994 bytes; hits: none
+  64-hex strings: 0: 
+  /tmp paths: none
+final/rehearsal/tapes/warmup.jsonl: 381578 bytes; hits: none
+  64-hex strings: 0: 
+  /tmp paths: ['/tmp/bzz-film17/agent/site']

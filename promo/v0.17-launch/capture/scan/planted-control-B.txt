@@ -1,0 +1,3 @@
+<planted copy of final/tapes/mention.jsonl>: 735981 bytes; hits: ['arpagon', '/home/', 'Workspace', '.pi/', '/.pi', 'JWT / OAuth token', 'e-mail address', 'ChatGPT account id', 'Pi folder', 'secret key of ada (agent)', 'disposable passphrase 0']
+  64-hex strings: 1: 91d8364635c2…
+  /tmp paths: none

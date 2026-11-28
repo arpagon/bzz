@@ -17,11 +17,11 @@
 </p>
 
 <p align="center">
-  <a href="https://getbzz.dev/assets/promo-v016.mp4" title="Watch the launch film, with sound">
-    <img src="site/public/assets/poster-promo-v016.png" alt="bzz with the Board app beside the chat, changed in place by the agent's approved version, the same card still selected" width="860">
+  <a href="https://getbzz.dev/assets/promo-v017.mp4" title="Watch the launch film, with sound">
+    <img src="site/public/assets/poster-promo-v017.png" alt="bzz demo just started from a shell: a generated team in #team, Ada's welcome with three things to try, and the status line DEMO · generated, offline" width="860">
   </a>
   <br>
-  <sub>The real bzz 0.16.0 binary, recorded in a terminal. <a href="https://getbzz.dev/assets/promo-v016.mp4">Watch the 55-second film with sound</a>.</sub>
+  <sub>The real bzz 0.17.0 binary, recorded in a terminal. <a href="https://getbzz.dev/assets/promo-v017.mp4">Watch the 55-second film with sound</a>.</sub>
 </p>
 
 <p align="center"><sub>An independent open-source project, not affiliated with, endorsed by, or sponsored by Block, Inc.</sub></p>
