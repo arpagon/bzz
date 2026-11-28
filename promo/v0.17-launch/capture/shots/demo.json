@@ -1,0 +1,1 @@
+[{"wait": 0.4}, {"type": "clear\r", "step": 0.01}, {"wait": 0.8}, {"mark": "type"}, {"type": "bzz demo", "step": 0.09}, {"wait": 0.5}, {"mark": "enter"}, {"type": "\r"}, {"wait": 5.0}, {"mark": "rest"}, {"wait": 1.0}, {"mark": "quit"}, {"type": "q"}, {"wait": 0.8}, {"type": "y"}, {"wait": 1.5}, {"mark": "shell"}]
