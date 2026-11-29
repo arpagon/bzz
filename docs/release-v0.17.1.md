@@ -3,7 +3,9 @@
 **Status:** Released 2026-11-28, by the owner's approval. One fix on top of
 [v0.17.0](release-v0.17.0.md), whose notes still describe everything else.
 What was proven, how, and what was not:
-[`validation-v0.17.1/cookie.md`](validation-v0.17.1/cookie.md).
+[`validation-v0.17.1/cookie.md`](validation-v0.17.1/cookie.md); what was
+checked on the published files:
+[`validation-v0.17.1/published.md`](validation-v0.17.1/published.md).
 
 ## What it fixes
 
